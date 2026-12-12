@@ -1,4 +1,5 @@
 import os
+from datetime import UTC, datetime, timedelta
 from uuid import uuid4
 
 import pytest
@@ -83,3 +84,33 @@ def account(client, db):
         return {"Authorization": f"Bearer {token}"}
 
     return create
+
+
+@pytest.fixture
+def admin(account):
+    return account("admin@example.com", admin=True)
+
+
+@pytest.fixture
+def guest(account):
+    return account()
+
+
+@pytest.fixture
+def event_data():
+    return {
+        "event_code": "LIVE-01",
+        "name": "Evening Concert",
+        "venue": "Riverfront Hall",
+        "category": "concert",
+        "starts_at": (datetime.now(UTC) + timedelta(days=7)).isoformat(),
+        "ticket_price": "1250.50",
+        "seats_available": 10,
+    }
+
+
+@pytest.fixture
+def event(client, admin, event_data):
+    response = client.post("/api/events", json=event_data, headers=admin)
+    assert response.status_code == 201, response.text
+    return response.json()

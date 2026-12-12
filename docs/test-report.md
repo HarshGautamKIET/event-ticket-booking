@@ -13,6 +13,9 @@ Verified on 13 December 2026 using real PostgreSQL 17, Python 3.13, and Chrome. 
 | TypeScript and Vite production build | Passed |
 | Docker Compose build and health checks | Passed |
 | Event-page horizontal overflow at 1440, 1024, 768, 390, and 320 pixels | None observed |
+| Tailwind refactor: computed styles and geometry of 14 UI states at 1440 and 390 pixels, before vs after | No element position or size changed |
+
+After the documentation and Tailwind refactor commits, the backend suite (83 passed), lint and format checks, React tests (6 passed), production build, and the 3 browser journeys (run in Chrome against the Vite dev server) were re-run and passed.
 
 ## Important cases exercised
 

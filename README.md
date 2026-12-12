@@ -281,6 +281,20 @@ The red-stage failures recorded for each step are in [docs/tdd.md](docs/tdd.md).
   - Built an isolated demo database and scripted the README screenshots.
   - Rewrote this README and published the repository.
 
+### Who did what
+
+AI tools wrote the code, tests, and documentation. My work was deciding what to build, directing the tools through prompts, and reviewing what they produced, then asking for changes or rejecting output that didn't meet the brief.
+
+| Area | My part | AI's part |
+| --- | --- | --- |
+| Requirements and scope | Read the brief and chose the stack (FastAPI, PostgreSQL, React, Tailwind), the scope, and trade-offs such as INR pricing and blocking deletion of events with bookings | Codex turned the brief into a requirements list in [docs/decisions.md](docs/decisions.md) |
+| Backend API and database | Prompted each feature against the brief's rules and reviewed the result | Codex wrote the routes, services, models, migrations, and seat-locking logic |
+| Tests (TDD) | Prompted the red/green sequence and reviewed the tests against the business rules | Codex wrote the failing tests first, then the code that makes them pass |
+| Frontend | Specified the pages and behaviour (Book button rules, My bookings, admin forms) and reviewed the UI | Codex built the React app. Claude Code moved the styling to Tailwind and proved nothing visual changed |
+| Code documentation | Asked for comments after the audit flagged their absence | Claude Code wrote the docstrings and comments |
+| Review against the brief | Asked for a full audit and chose which gaps to fix | Claude Code checked every requirement, ran all test suites, and listed the gaps |
+| README, screenshots, publishing | Decided what the README must show, asked for demo-data screenshots, set the commit-attribution policy, and chose to publish publicly | Claude Code wrote the README, built the demo data and screenshot script, and pushed the repository |
+
 ### How they were used
 
 - **Tests first.** AI drafted failing tests from the brief's business rules before any implementation existed. The red runs were executed and recorded before moving on.
@@ -292,7 +306,7 @@ The red-stage failures recorded for each step are in [docs/tdd.md](docs/tdd.md).
 
 AI changed where I spent my time. Boilerplate, the long tail of validation tests, and documentation went quickly. That left more of my attention for the decisions that needed judgement: how to lock seat inventory so two people can't buy the last ticket, keeping money out of floating point, and what the API should say when someone tries to cancel another user's booking.
 
-It also taught me that AI output is a draft, not a result. It made confident mistakes. One was a script that sent a field the API's strict validation rejects, which running it caught straight away. Another was a CSS change that would have quietly altered line heights, which I caught in review and confirmed by measuring the page before and after. So I held every change to the same rule: run a check first, then accept the change only when the check passes. The red/green commits, the test suite against real PostgreSQL, and the before/after style comparison for the Tailwind migration all came from that habit.
+It also taught me that AI output is a draft, not a result. It made confident mistakes. One was a script that sent a field the API's strict validation rejects, which running it caught straight away. Another was a CSS change that would have quietly altered line heights, which Claude Code caught in review and confirmed by measuring the page before and after. So every change was held to the same rule: run a check first, then accept the change only when the check passes. The red/green commits, the test suite against real PostgreSQL, and the before/after style comparison for the Tailwind migration all came from that habit.
 
 Next time, I would export each AI chat session as soon as it ends, rather than gathering the history at the end of the project.
 

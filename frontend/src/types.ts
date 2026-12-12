@@ -1,3 +1,5 @@
+/** Shapes of the API's JSON payloads; ids are UUID strings and money is a decimal string. */
+
 export const categories = ['concert', 'conference', 'sports', 'theatre'] as const
 export type Category = (typeof categories)[number]
 

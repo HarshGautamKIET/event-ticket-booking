@@ -1,3 +1,4 @@
+/** Error from the API: HTTP status plus any per-field validation messages. */
 export class ApiError extends Error {
   constructor(
     message: string,
@@ -13,6 +14,10 @@ interface ValidationIssue {
   msg: string
 }
 
+/**
+ * Call the JSON API under /api with an optional bearer token. Non-2xx responses throw ApiError
+ * with FastAPI's `detail` as the message; network failures throw ApiError with status 0.
+ */
 export async function request<T>(
   path: string,
   token: string | null,
@@ -35,11 +40,13 @@ export async function request<T>(
   if (!response.ok) {
     const body = await response.json().catch(() => ({}))
     const fields: Record<string, string> = {}
+    // 422 responses list one issue per invalid field; key each message by the field name.
     if (Array.isArray(body.detail)) {
       body.detail.forEach((issue: ValidationIssue) => {
         fields[String(issue.loc.at(-1))] = issue.msg.replace(/^Value error, /, '')
       })
     }
+    // An expired or revoked token signs the user out (see SessionProvider).
     if (response.status === 401 && token) window.dispatchEvent(new CustomEvent('session-expired'))
     throw new ApiError(
       typeof body.detail === 'string'

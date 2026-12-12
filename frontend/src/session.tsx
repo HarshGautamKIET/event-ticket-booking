@@ -12,6 +12,10 @@ interface Session {
 
 const SessionContext = createContext<Session | null>(null)
 
+/**
+ * Holds the JWT and current user in memory only, so a page refresh requires logging in again.
+ * Clears cached queries on sign-in and sign-out so no data leaks between accounts.
+ */
 export function SessionProvider({ children }: { children: ReactNode }) {
   const [token, setToken] = useState<string | null>(null)
   const [user, setUser] = useState<User | null>(null)
@@ -46,6 +50,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   )
 }
 
+/** Access the current session; must be used inside SessionProvider. */
 export function useSession() {
   const session = useContext(SessionContext)
   if (!session) throw new Error('SessionProvider is required')

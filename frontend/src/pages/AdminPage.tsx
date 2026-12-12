@@ -7,8 +7,14 @@ import { dateTime, localDateInput, money } from '../format'
 import { useSession } from '../session'
 import { categories, type Event, type EventInput } from '../types'
 
+/** Which admin dialog is open, and for which event. */
 type Editor = { kind: 'create' } | { kind: 'edit' | 'seats' | 'delete'; event: Event }
 
+const th = 'bg-[#edf0e8] px-5 py-4 text-[12px] font-semibold'
+const td = 'border-t border-divider p-5 text-[13px]'
+const modalCopy = 'mb-6 text-[15px] leading-[1.8]'
+
+/** Create/edit form for an event; pre-filled when `event` is given. */
 function EventForm({
   event,
   onSubmit,
@@ -29,13 +35,14 @@ function EventForm({
       event_code: String(fields.get('event_code')).trim(),
       venue: String(fields.get('venue')).trim(),
       category: String(fields.get('category')) as EventInput['category'],
+      // datetime-local values have no offset; the browser reads them as local time.
       starts_at: new Date(String(fields.get('starts_at'))).toISOString(),
       ticket_price: String(fields.get('ticket_price')),
       seats_available: Number(fields.get('seats_available')),
     })
   }
   return (
-    <form className="form-stack" onSubmit={submit}>
+    <form className="flex flex-col gap-5" onSubmit={submit}>
       <Field
         label="Event name"
         name="name"
@@ -44,7 +51,7 @@ function EventForm({
         defaultValue={event?.name}
         error={errors.name}
       />
-      <div className="form-columns">
+      <div className="grid grid-cols-2 gap-4 phone:grid-cols-1">
         <Field
           label="Event code"
           name="event_code"
@@ -85,7 +92,7 @@ function EventForm({
         defaultValue={event ? localDateInput(event.starts_at) : undefined}
         error={errors.starts_at}
       />
-      <div className="form-columns">
+      <div className="grid grid-cols-2 gap-4 phone:grid-cols-1">
         <Field
           label="Ticket price (INR)"
           name="ticket_price"
@@ -116,13 +123,14 @@ function EventForm({
         </p>
       )}
       <FormError error={error} />
-      <button className="button primary wide" disabled={pending}>
+      <button className="button primary w-full" disabled={pending}>
         {pending ? 'Saving…' : event ? 'Save changes' : 'Create event'}
       </button>
     </form>
   )
 }
 
+/** Admin event table with dialogs to create, edit, add seats to and delete events. */
 export default function AdminPage() {
   const { token } = useSession()
   const cache = useQueryClient()
@@ -134,6 +142,7 @@ export default function AdminPage() {
     queryFn: ({ signal }) =>
       request<Event[]>(`/events?limit=12&offset=${offset}`, token, { signal }),
   })
+  // One mutation serves every dialog; the open editor decides which confirmation to show.
   const change = useMutation({
     mutationFn: ({ path, method, body }: { path: string; method: string; body?: unknown }) =>
       request(path, token, { method, body: body === undefined ? undefined : JSON.stringify(body) }),
@@ -192,31 +201,33 @@ export default function AdminPage() {
         </EmptyState>
       )}
       {!!events.data?.length && (
-        <div className="admin-table-wrap">
-          <table className="admin-table">
+        <div className="overflow-x-auto rounded-[10px] border border-line-strong bg-white">
+          <table className="w-full border-collapse text-left whitespace-nowrap">
             <thead>
               <tr>
-                <th>Event</th>
-                <th>Starts</th>
-                <th>Price</th>
-                <th>Available</th>
-                <th>Actions</th>
+                <th className={th}>Event</th>
+                <th className={th}>Starts</th>
+                <th className={th}>Price</th>
+                <th className={th}>Available</th>
+                <th className={th}>Actions</th>
               </tr>
             </thead>
             <tbody>
               {events.data.map((event) => (
                 <tr key={event.id}>
-                  <td>
-                    <strong>{event.name}</strong>
-                    <span>
+                  <td className={td}>
+                    <strong className="block max-w-80 text-[15px] whitespace-normal wrap-anywhere">
+                      {event.name}
+                    </strong>
+                    <span className="mt-1.5 block text-[12px] text-muted">
                       {event.event_code} · {event.venue}
                     </span>
                   </td>
-                  <td>{dateTime(event.starts_at)}</td>
-                  <td>{money(event.ticket_price)}</td>
-                  <td>{event.seats_available}</td>
-                  <td>
-                    <div className="table-actions">
+                  <td className={td}>{dateTime(event.starts_at)}</td>
+                  <td className={td}>{money(event.ticket_price)}</td>
+                  <td className={td}>{event.seats_available}</td>
+                  <td className={td}>
+                    <div className="flex items-center gap-1">
                       <button
                         className="icon-button"
                         aria-label={`Edit ${event.name}`}
@@ -231,7 +242,7 @@ export default function AdminPage() {
                         Add seats
                       </button>
                       <button
-                        className="icon-button delete-button"
+                        className="icon-button text-[#963c30]"
                         aria-label={`Delete ${event.name}`}
                         onClick={() => open({ kind: 'delete', event })}
                       >
@@ -281,7 +292,7 @@ export default function AdminPage() {
           )}
           {editor.kind === 'seats' && (
             <form
-              className="form-stack"
+              className="flex flex-col gap-5"
               onSubmit={(e) => {
                 e.preventDefault()
                 const seats = Number(new FormData(e.currentTarget).get('seats'))
@@ -292,7 +303,7 @@ export default function AdminPage() {
                 })
               }}
             >
-              <p className="modal-copy">
+              <p className={modalCopy}>
                 Add to the {editor.event.seats_available} seats currently available for{' '}
                 <strong>{editor.event.name}</strong>.
               </p>
@@ -307,19 +318,19 @@ export default function AdminPage() {
                 defaultValue={10}
               />
               <FormError error={change.error} />
-              <button className="button primary wide" disabled={change.isPending}>
+              <button className="button primary w-full" disabled={change.isPending}>
                 {change.isPending ? 'Adding…' : 'Add seats'}
               </button>
             </form>
           )}
           {editor.kind === 'delete' && (
             <>
-              <p className="modal-copy">
+              <p className={modalCopy}>
                 <strong>{editor.event.name}</strong> will be permanently deleted. Events with
                 booking history must be kept.
               </p>
               <FormError error={change.error} />
-              <div className="modal-actions">
+              <div className="mt-7 flex justify-end gap-3 phone:flex-col-reverse">
                 <button
                   className="button secondary"
                   disabled={change.isPending}

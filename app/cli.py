@@ -1,3 +1,5 @@
+"""Command-line tasks: create an administrator account and seed demonstration events."""
+
 import argparse
 import getpass
 import os
@@ -13,7 +15,12 @@ from app.security import password_hasher
 
 
 def create_admin(email: str, name: str) -> None:
+    """Create an administrator; never promotes or modifies an existing account.
+
+    The password comes from BOOKING_ADMIN_PASSWORD, or an interactive prompt if unset.
+    """
     password = os.environ.get("BOOKING_ADMIN_PASSWORD") or getpass.getpass("Admin password: ")
+    # Reuse the registration schema so admin accounts meet the same email and password rules.
     data = RegisterInput(email=email, name=name, password=password)
     with Session(get_engine()) as db:
         if db.scalar(select(User.id).where(User.email == data.email)):
@@ -31,6 +38,8 @@ def create_admin(email: str, name: str) -> None:
 
 
 def seed_demo() -> None:
+    """Insert sample upcoming events; safe to re-run because existing codes are skipped."""
+    # (event_code, name, venue, category, days from now, ticket price, seats available)
     events = [
         (
             "DEMO-JAZZ",
@@ -95,6 +104,7 @@ def seed_demo() -> None:
 
 
 def main() -> None:
+    """Parse the subcommand and run it."""
     parser = argparse.ArgumentParser(prog="python -m app.cli")
     subcommands = parser.add_subparsers(dest="command", required=True)
     admin = subcommands.add_parser("create-admin")

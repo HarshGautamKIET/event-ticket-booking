@@ -1,3 +1,5 @@
+"""Event persistence helpers: row locking, saving with duplicate-code handling, and search."""
+
 from datetime import UTC, datetime
 from uuid import UUID
 
@@ -11,6 +13,14 @@ from app.schemas import EventFilters
 
 
 def locked_event(db: Session, event_id: UUID) -> Event:
+    """Load an event and hold a row lock on it until the transaction ends.
+
+    Every operation that changes seat inventory goes through this lock, so concurrent
+    bookings, cancellations and admin edits on the same event are serialized.
+    Raises 404 if the event does not exist.
+    """
+    # SELECT ... FOR UPDATE blocks other writers on this row; populate_existing makes the
+    # session overwrite any stale copy it already holds with the values read under the lock.
     event = db.scalar(
         select(Event)
         .where(Event.id == event_id)
@@ -23,11 +33,17 @@ def locked_event(db: Session, event_id: UUID) -> Event:
 
 
 def save_event(db: Session, event: Event) -> Event:
+    """Commit a new or changed event and return it refreshed from the database.
+
+    Raises 409 when the event code is already used by another event.
+    """
     db.add(event)
     try:
         db.commit()
     except IntegrityError as error:
         db.rollback()
+        # 23505 is PostgreSQL's unique_violation; the only unique column on events is
+        # event_code. Other integrity errors are unexpected and propagate unchanged.
         if getattr(error.orig, "sqlstate", None) != "23505":
             raise
         raise HTTPException(status_code=409, detail="This event code is already in use") from None
@@ -36,6 +52,11 @@ def save_event(db: Session, event: Event) -> Event:
 
 
 def find_events(db: Session, filters: EventFilters) -> list[Event]:
+    """Return upcoming events matching every supplied filter, soonest first.
+
+    Events that have already started are never listed. Name and venue match as
+    case-insensitive substrings; date and price bounds are inclusive.
+    """
     query = select(Event).where(Event.starts_at > datetime.now(UTC))
     if filters.name:
         query = query.where(Event.name.icontains(filters.name, autoescape=True))

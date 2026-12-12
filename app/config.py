@@ -1,3 +1,5 @@
+"""Application settings loaded from environment variables or a local .env file."""
+
 from functools import lru_cache
 
 from pydantic import Field
@@ -5,6 +7,9 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
+    """Validated runtime configuration; the app refuses to start without a database URL and
+    a JWT secret of at least 32 characters."""
+
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
     database_url: str
@@ -15,4 +20,5 @@ class Settings(BaseSettings):
 
 @lru_cache
 def get_settings() -> Settings:
+    """Return the settings, read once and cached for the life of the process."""
     return Settings()

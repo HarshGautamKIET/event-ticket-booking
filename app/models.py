@@ -1,3 +1,5 @@
+"""ORM models for users, events and bookings, with database-level integrity constraints."""
+
 from datetime import datetime
 from decimal import Decimal
 from uuid import UUID, uuid4
@@ -9,6 +11,8 @@ from app.database import Base
 
 
 class User(Base):
+    """An account; is_admin grants event management rights."""
+
     __tablename__ = "users"
 
     id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
@@ -20,6 +24,8 @@ class User(Base):
 
 
 class Event(Base):
+    """A bookable event. seats_available is the remaining inventory, never negative."""
+
     __tablename__ = "events"
     __table_args__ = (
         CheckConstraint("ticket_price >= 0", name="event_price_nonnegative"),
@@ -37,6 +43,8 @@ class Event(Base):
 
 
 class Booking(Base):
+    """A user's ticket purchase for an event; cancelled bookings are kept as history."""
+
     __tablename__ = "bookings"
     __table_args__ = (
         CheckConstraint("tickets >= 1", name="booking_tickets_positive"),
@@ -45,9 +53,11 @@ class Booking(Base):
     )
 
     id: Mapped[UUID] = mapped_column(primary_key=True, default=uuid4)
+    # RESTRICT keeps booking history intact: users and events with bookings cannot be deleted.
     user_id: Mapped[UUID] = mapped_column(ForeignKey("users.id", ondelete="RESTRICT"), index=True)
     event_id: Mapped[UUID] = mapped_column(ForeignKey("events.id", ondelete="RESTRICT"), index=True)
     tickets: Mapped[int]
+    # Price paid at booking time; wider than ticket_price to hold price x ticket count.
     total_price: Mapped[Decimal] = mapped_column(Numeric(20, 2))
     booked_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     status: Mapped[str] = mapped_column(String(20), default="confirmed", server_default="confirmed")

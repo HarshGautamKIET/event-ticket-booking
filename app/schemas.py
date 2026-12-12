@@ -1,3 +1,5 @@
+"""Request and response schemas; request validation rules for the API live here."""
+
 from datetime import datetime
 from decimal import Decimal
 from typing import Annotated, Literal, Self
@@ -14,6 +16,8 @@ from pydantic import (
     model_validator,
 )
 
+# Emails are trimmed and lower-cased before validation so the unique constraint and login
+# lookups treat differently-cased spellings as the same account.
 Email = Annotated[
     EmailStr,
     BeforeValidator(lambda value: value.strip().lower() if isinstance(value, str) else value),
@@ -22,6 +26,8 @@ Name = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max
 
 
 class InputModel(BaseModel):
+    """Base for request bodies: unknown fields are rejected rather than silently ignored."""
+
     model_config = ConfigDict(extra="forbid")
 
 
@@ -51,11 +57,15 @@ class TokenOutput(BaseModel):
 
 
 Category = Literal["concert", "conference", "sports", "theatre"]
+# Money matches the Numeric(12, 2) ticket_price column. strict=True on counts rejects
+# floats and numeric strings such as 2.5 or "3".
 Money = Annotated[Decimal, Field(ge=0, max_digits=12, decimal_places=2, allow_inf_nan=False)]
 PositiveCount = Annotated[int, Field(strict=True, ge=1, le=1_000_000)]
 
 
 class EventInput(InputModel):
+    """Full event details for create and update; event codes are stored upper-cased."""
+
     event_code: Annotated[
         str, StringConstraints(strip_whitespace=True, to_upper=True, min_length=1, max_length=40)
     ]
@@ -79,6 +89,8 @@ class AddSeatsInput(InputModel):
 
 
 class EventFilters(InputModel):
+    """Optional query-string filters and pagination for event listing and search."""
+
     name: str | None = Field(default=None, min_length=1, max_length=160)
     venue: str | None = Field(default=None, min_length=1, max_length=200)
     category: Category | None = None
@@ -91,6 +103,7 @@ class EventFilters(InputModel):
 
     @model_validator(mode="after")
     def validate_ranges(self) -> Self:
+        """Reject inverted date or price ranges with a 422 instead of returning no results."""
         if (
             self.date_from is not None
             and self.date_to is not None

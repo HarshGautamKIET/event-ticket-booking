@@ -290,7 +290,11 @@ The red-stage failures recorded for each step are in [docs/tdd.md](docs/tdd.md).
 
 ### Reflection
 
-AI sped up the parts with a clear specification: boilerplate, exhaustive test cases, and documentation. That left time for the parts that needed judgement, such as locking strategy, money handling, and accessibility. It also produced confident mistakes. In this project one was a script that sent a field the API's strict validation rejects; running it caught the error immediately. Another was a CSS cascade change that would have altered line heights, which was caught in review and confirmed by the style comparison. The lasting lesson is to treat AI output as a draft that has to pass the same checks as any other code.
+AI changed where I spent my time. Boilerplate, the long tail of validation tests, and documentation went quickly. That left more of my attention for the decisions that needed judgement: how to lock seat inventory so two people can't buy the last ticket, keeping money out of floating point, and what the API should say when someone tries to cancel another user's booking.
+
+It also taught me that AI output is a draft, not a result. It made confident mistakes. One was a script that sent a field the API's strict validation rejects, which running it caught straight away. Another was a CSS change that would have quietly altered line heights, which I caught in review and confirmed by measuring the page before and after. So I held every change to the same rule: run a check first, then accept the change only when the check passes. The red/green commits, the test suite against real PostgreSQL, and the before/after style comparison for the Tailwind migration all came from that habit.
+
+Next time, I would export each AI chat session as soon as it ends, rather than gathering the history at the end of the project.
 
 ### Commit attribution
 

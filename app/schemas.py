@@ -93,3 +93,20 @@ class EventFilters(InputModel):
         if self.min_price is not None and self.max_price is not None and self.min_price > self.max_price:
             raise ValueError("min_price must be less than or equal to max_price")
         return self
+
+
+class BookingInput(InputModel):
+    tickets: PositiveCount
+
+
+class BookingOutput(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: UUID
+    user_id: UUID
+    event_id: UUID
+    tickets: int
+    total_price: Decimal
+    booked_at: datetime
+    status: Literal["confirmed", "cancelled"]
+    event: EventOutput

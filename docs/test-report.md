@@ -44,4 +44,4 @@ One upstream Starlette warning reports that its `httpx` test-client adapter is d
 
 The design skill's marketing-page gate is separate from application tests. It identified a muted-label contrast issue, which was corrected. Its remaining expectations for full-screen promotional sections, decorative scenes, and a marketing hero do not fit the side-by-side authentication form. These findings are documented in [interface notes](design.md); that gate is not claimed as passing.
 
-This is local verification, not a completed load test, external security audit, or remote CI run. GitHub Actions is configured but has not been executed on a remote repository.
+This is not a load test or an external security audit. GitHub Actions ran the backend, frontend, and browser jobs on the published repository, and all three passed (run 49024389823).

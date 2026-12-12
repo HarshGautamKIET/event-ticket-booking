@@ -12,7 +12,10 @@ from app.schemas import EventFilters
 
 def locked_event(db: Session, event_id: UUID) -> Event:
     event = db.scalar(
-        select(Event).where(Event.id == event_id).with_for_update().execution_options(populate_existing=True)
+        select(Event)
+        .where(Event.id == event_id)
+        .with_for_update()
+        .execution_options(populate_existing=True)
     )
     if event is None:
         raise HTTPException(status_code=404, detail="Event not found")
@@ -49,5 +52,7 @@ def find_events(db: Session, filters: EventFilters) -> list[Event]:
     if filters.max_price is not None:
         query = query.where(Event.ticket_price <= filters.max_price)
     return list(
-        db.scalars(query.order_by(Event.starts_at, Event.id).limit(filters.limit).offset(filters.offset))
+        db.scalars(
+            query.order_by(Event.starts_at, Event.id).limit(filters.limit).offset(filters.offset)
+        )
     )

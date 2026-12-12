@@ -76,11 +76,13 @@ def account(client, db):
         )
         assert response.status_code == 201, response.text
         if admin:
-            db.execute(text("UPDATE users SET is_admin = true WHERE email = :email"), {"email": email})
+            db.execute(
+                text("UPDATE users SET is_admin = true WHERE email = :email"), {"email": email}
+            )
             db.commit()
-        token = client.post(
-            "/api/auth/login", json={"email": email, "password": password}
-        ).json()["access_token"]
+        token = client.post("/api/auth/login", json={"email": email, "password": password}).json()[
+            "access_token"
+        ]
         return {"Authorization": f"Bearer {token}"}
 
     return create

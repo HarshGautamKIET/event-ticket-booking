@@ -14,6 +14,8 @@ playwright-report/
 .taste-skill/
 *.log
 *.bundle
+.local/
+*.tsbuildinfo
 *.pdf
 docs/assessment.txt
 prompts/*.jsonl

@@ -1,9 +1,8 @@
 from alembic import context
 from sqlalchemy import create_engine, pool
 
-from app.config import get_settings
-from app.database import Base
 from app import models
+from app.config import get_settings
 
 target_metadata = models.Base.metadata
 

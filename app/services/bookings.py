@@ -39,9 +39,13 @@ def cancel_booking(db: Session, booking_id: UUID, user_id: UUID) -> Booking:
     if booking.status == "cancelled":
         raise HTTPException(status_code=409, detail="This booking has already been cancelled")
     if event.starts_at <= datetime.now(UTC):
-        raise HTTPException(status_code=409, detail="Bookings cannot be cancelled after the event starts")
+        raise HTTPException(
+            status_code=409, detail="Bookings cannot be cancelled after the event starts"
+        )
     if event.seats_available + booking.tickets > 2_147_483_647:
-        raise HTTPException(status_code=409, detail="Seat inventory would exceed the supported limit")
+        raise HTTPException(
+            status_code=409, detail="Seat inventory would exceed the supported limit"
+        )
     booking.status = "cancelled"
     event.seats_available += booking.tickets
     db.commit()

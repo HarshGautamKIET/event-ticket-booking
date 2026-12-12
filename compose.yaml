@@ -1,4 +1,28 @@
 services:
+  api:
+    build: .
+    environment:
+      DATABASE_URL: postgresql+psycopg://tickets:tickets@db:5432/tickets
+      JWT_SECRET: ${JWT_SECRET:?Create .env and set a random JWT_SECRET}
+      ACCESS_TOKEN_MINUTES: ${ACCESS_TOKEN_MINUTES:-60}
+      CORS_ORIGINS: '["http://localhost:5173","http://localhost:8080"]'
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health')"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+  web:
+    build: ./frontend
+    ports:
+      - "127.0.0.1:8080:80"
+    depends_on:
+      api:
+        condition: service_healthy
   db:
     image: postgres:17-alpine
     environment:

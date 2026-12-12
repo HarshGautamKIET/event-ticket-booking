@@ -14,7 +14,10 @@ from pydantic import (
     model_validator,
 )
 
-Email = Annotated[EmailStr, BeforeValidator(lambda value: value.strip().lower() if isinstance(value, str) else value)]
+Email = Annotated[
+    EmailStr,
+    BeforeValidator(lambda value: value.strip().lower() if isinstance(value, str) else value),
+]
 Name = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)]
 
 
@@ -88,9 +91,17 @@ class EventFilters(InputModel):
 
     @model_validator(mode="after")
     def validate_ranges(self) -> Self:
-        if self.date_from is not None and self.date_to is not None and self.date_from > self.date_to:
+        if (
+            self.date_from is not None
+            and self.date_to is not None
+            and self.date_from > self.date_to
+        ):
             raise ValueError("date_from must be before or equal to date_to")
-        if self.min_price is not None and self.max_price is not None and self.min_price > self.max_price:
+        if (
+            self.min_price is not None
+            and self.max_price is not None
+            and self.min_price > self.max_price
+        ):
             raise ValueError("min_price must be less than or equal to max_price")
         return self
 

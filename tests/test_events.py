@@ -5,7 +5,9 @@ import pytest
 
 
 def test_admin_creates_an_event_with_normalized_unique_code(client, admin, event_data):
-    response = client.post("/api/events", json=event_data | {"event_code": " live-01 "}, headers=admin)
+    response = client.post(
+        "/api/events", json=event_data | {"event_code": " live-01 "}, headers=admin
+    )
     assert response.status_code == 201
     body = response.json()
     assert body["id"]
@@ -15,7 +17,9 @@ def test_admin_creates_an_event_with_normalized_unique_code(client, admin, event
 
 
 def test_create_duplicate_code_has_a_clear_error(client, admin, event, event_data):
-    response = client.post("/api/events", json=event_data | {"event_code": "live-01"}, headers=admin)
+    response = client.post(
+        "/api/events", json=event_data | {"event_code": "live-01"}, headers=admin
+    )
     assert response.status_code == 409
     assert "event code" in response.json()["detail"].lower()
 
@@ -47,7 +51,9 @@ def test_upcoming_list_excludes_past_events(client, admin, guest, event, event_d
         ({"name": "%"}, 0),
     ],
 )
-def test_search_filters_combine_and_treat_wildcards_literally(client, guest, event, params, expected):
+def test_search_filters_combine_and_treat_wildcards_literally(
+    client, guest, event, params, expected
+):
     response = client.get("/api/events/search", headers=guest, params=params)
     assert response.status_code == 200
     assert len(response.json()) == expected
@@ -93,7 +99,9 @@ def test_admin_updates_event_and_rejects_duplicate_code(client, admin, event, ev
 
 
 def test_admin_can_add_seats_and_delete_an_unbooked_event(client, admin, event):
-    response = client.post(f"/api/events/{event['id']}/add-seats", json={"seats": 50}, headers=admin)
+    response = client.post(
+        f"/api/events/{event['id']}/add-seats", json={"seats": 50}, headers=admin
+    )
     assert response.status_code == 200
     assert response.json()["seats_available"] == 60
     assert client.delete(f"/api/events/{event['id']}", headers=admin).status_code == 204
@@ -102,9 +110,12 @@ def test_admin_can_add_seats_and_delete_an_unbooked_event(client, admin, event):
 
 @pytest.mark.parametrize("value", [0, -1, 1.5, True, "2", None])
 def test_seat_increments_must_be_positive_integers(client, admin, event, value):
-    assert client.post(
-        f"/api/events/{event['id']}/add-seats", json={"seats": value}, headers=admin
-    ).status_code == 422
+    assert (
+        client.post(
+            f"/api/events/{event['id']}/add-seats", json={"seats": value}, headers=admin
+        ).status_code
+        == 422
+    )
 
 
 @pytest.mark.parametrize(

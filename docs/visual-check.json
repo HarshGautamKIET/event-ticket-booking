@@ -1,0 +1,398 @@
+{
+  "status": "open",
+  "round": 3,
+  "found": {
+    "fails": [
+      {
+        "check": "hero-fill",
+        "where": "section#auth-form \"Log in to your account\"",
+        "msg": "the next section shows on the first screen: it starts at 218px on a 900px screen (the hero ends at 900px)",
+        "fix": "let the hero fill the first screen alone (min-height: 100svh, less above it): nothing of the next section on load",
+        "widths": [
+          1440,
+          390
+        ],
+        "from": "consistency",
+        "ids": [
+          "hero-fill"
+        ],
+        "wheres": [
+          "section#auth-form \"Log in to your account\""
+        ]
+      },
+      {
+        "check": "no-visual",
+        "where": "main#main > section.auth-story \"Your next live event.\"",
+        "msg": "no picture, effect or mock in this section; a feature section needs a visual",
+        "fix": "give the section a visual: a UI fragment on a ground, real icons, or a photograph that fits",
+        "widths": [
+          1440,
+          390
+        ],
+        "from": "consistency",
+        "ids": [
+          "no-visual"
+        ],
+        "wheres": [
+          "main#main > section.auth-story \"Your next live event.\""
+        ]
+      },
+      {
+        "check": "no-visual",
+        "where": "section#auth-form \"Log in to your account\"",
+        "msg": "no picture, effect or mock in this section; a feature section needs a visual",
+        "fix": "give the section a visual: a UI fragment on a ground, real icons, or a photograph that fits",
+        "widths": [
+          1440
+        ],
+        "from": "consistency",
+        "ids": [
+          "no-visual"
+        ],
+        "wheres": [
+          "section#auth-form \"Log in to your account\""
+        ]
+      },
+      {
+        "check": "cta",
+        "where": "main#main > section.auth-story",
+        "msg": "the hero has no button (the nav's does not count)",
+        "fix": "add the action: a button in the hero, one on every priced item, one in the closing section",
+        "widths": [
+          1440,
+          390
+        ],
+        "from": "consistency",
+        "ids": [
+          "cta"
+        ],
+        "wheres": [
+          "main#main > section.auth-story"
+        ]
+      },
+      {
+        "check": "copy-fact",
+        "where": "main#main > section.auth-story > div.auth-headline > h1 \"Your next live event.\"",
+        "msg": "the first screen holds no number, price, date, place, platform or genre",
+        "fix": "put one hard fact from the brief on the first screen: a number, a price, a date, the place, the platforms it runs on or a game's genre; take it from the brief or remove the claim",
+        "widths": [
+          1440
+        ],
+        "from": "consistency",
+        "ids": [
+          "copy-fact"
+        ],
+        "wheres": [
+          "main#main > section.auth-story > div.auth-headline > h1 \"Your next live event.\""
+        ]
+      },
+      {
+        "check": "moment-none",
+        "where": "(the page)",
+        "msg": "a software page (--type) deals no moment: every kind carries one, two on a long page (moments.md)",
+        "fix": "deal one (moments.mjs pick --page software) and mount it in its own section",
+        "widths": [
+          1440
+        ],
+        "from": "consistency",
+        "ids": [
+          "moment-none"
+        ],
+        "wheres": [
+          "(the page)"
+        ]
+      },
+      {
+        "check": "hero-screen",
+        "where": "section#auth-form \"Welcome backLog in to your accountYour n\"",
+        "msg": "900px of the next section shows on the first screen (from 0px on a 900px screen): nothing below the hero shows at load (SR-1)",
+        "fix": "end the hero at the fold so nothing of the next section shows at load (hero height: 100svh)",
+        "widths": [
+          1440
+        ],
+        "from": "consistency",
+        "ids": [
+          "hero-screen"
+        ],
+        "wheres": [
+          "section#auth-form \"Welcome backLog in to your accountYour n\""
+        ]
+      },
+      {
+        "check": "one-section",
+        "where": "section#auth-form > div.auth-form-inner > h2 \"Log in to your account\"",
+        "msg": "the screen at scroll 0px (stride 0) shows 900px of section 2 and the heading of section 2 whole and the content of 2 sections, over 24px each beside section 1: a screen shows one section (another may peek 8px, 24px WARN) (SR-4)",
+        "fix": "make each section exactly one screen or two, so a screen shows one section and no neighbour peeks",
+        "widths": [
+          1440
+        ],
+        "from": "consistency",
+        "ids": [
+          "one-section"
+        ],
+        "wheres": [
+          "section#auth-form > div.auth-form-inner > h2 \"Log in to your account\""
+        ]
+      },
+      {
+        "check": "one-section",
+        "where": "main#main > a.skip-link \"Skip to account form\"",
+        "msg": "a <a> sits directly in <main>: every part of <main> is a <section> (SR-4)",
+        "fix": "put every block of <main> in a <section>, and give a band its own section instead of a ground inside one",
+        "widths": [
+          1440
+        ],
+        "from": "consistency",
+        "ids": [
+          "one-section"
+        ],
+        "wheres": [
+          "main#main > a.skip-link \"Skip to account form\""
+        ]
+      },
+      {
+        "check": "container-edges",
+        "where": "div#root \"Skip to account formEvent TicketsBe ther\"",
+        "msg": "a <div> at the top of the page, outside header.nav, main, footer.closing and nav.actionbar (SR-6)",
+        "fix": "build the page as header.nav, a main of sections (each one in-flow .wrap plus background layers) and footer.closing",
+        "widths": [
+          1440
+        ],
+        "from": "consistency",
+        "ids": [
+          "container-edges"
+        ],
+        "wheres": [
+          "div#root \"Skip to account formEvent TicketsBe ther\""
+        ]
+      },
+      {
+        "check": "container-edges",
+        "where": "main#main > section.auth-story \"Event TicketsBe there in personYour next\"",
+        "msg": "the section needs exactly one in-flow child .wrap (it has 4 in-flow children, 0 .wrap) (SR-6)",
+        "fix": "build the page as header.nav, a main of sections (each one in-flow .wrap plus background layers) and footer.closing",
+        "widths": [
+          1440
+        ],
+        "from": "consistency",
+        "ids": [
+          "container-edges"
+        ],
+        "wheres": [
+          "main#main > section.auth-story \"Event TicketsBe there in personYour next\""
+        ]
+      },
+      {
+        "check": "container-edges",
+        "where": "section#auth-form \"Welcome backLog in to your accountYour n\"",
+        "msg": "the section needs exactly one in-flow child .wrap (it has 1 in-flow child, 0 .wrap) (SR-6)",
+        "fix": "build the page as header.nav, a main of sections (each one in-flow .wrap plus background layers) and footer.closing",
+        "widths": [
+          1440
+        ],
+        "from": "consistency",
+        "ids": [
+          "container-edges"
+        ],
+        "wheres": [
+          "section#auth-form \"Welcome backLog in to your accountYour n\""
+        ]
+      },
+      {
+        "check": "container-edges",
+        "where": "section#auth-form > div.auth-form-inner > span.section-index \"Welcome back\"",
+        "msg": "6 text blocks start on a left line at x 890, 890px from the container's left: text starts on the container's left, or on one split line (x 610, 732, 854) (also \"Log in to your account\", \"Your next event is waiting to be\", \"Email\") (SR-6)",
+        "fix": "start the text on the container's left, or on the one split line every split shares",
+        "widths": [
+          1440
+        ],
+        "from": "consistency",
+        "ids": [
+          "container-edges"
+        ],
+        "wheres": [
+          "section#auth-form > div.auth-form-inner > span.section-index \"Welcome back\""
+        ]
+      },
+      {
+        "check": "container-edges",
+        "where": "section#auth-form > div.auth-form-inner > h2 \"Log in to your account\"",
+        "msg": "the h2 starts 890px right of the container's left: every h1 and h2 starts on it, 2px either way (SR-6)",
+        "fix": "start the text on the container's left, or on the one split line every split shares",
+        "widths": [
+          1440
+        ],
+        "from": "consistency",
+        "ids": [
+          "container-edges"
+        ],
+        "wheres": [
+          "section#auth-form > div.auth-form-inner > h2 \"Log in to your account\""
+        ]
+      },
+      {
+        "check": "container-edges",
+        "where": "main#main > section.auth-story > div.auth-headline > p.eyebrow \"Be there in person\"",
+        "msg": "4 text blocks start on a left line at x 64, 64px from the container's left: text starts on the container's left, or on one split line (x 610, 732, 854) (also \"Your nextlive event.\", \"Find a concert, catch a match, o\", \"Choose your event. Book your tic\") (and 1 more like it: \"Your nextlive event.\") (SR-6)",
+        "fix": "start the text on the container's left, or on the one split line every split shares",
+        "widths": [
+          1440
+        ],
+        "from": "consistency",
+        "ids": [
+          "container-edges"
+        ],
+        "wheres": [
+          "main#main > section.auth-story > div.auth-headline > p.eyebrow \"Be there in person\""
+        ]
+      },
+      {
+        "check": "text-only",
+        "where": "section#auth-form \"Log in to your account\"",
+        "msg": "the closing section is only text: no picture, icon, mock or effect in it",
+        "fix": "give the section a visual: a photograph that fits, the real icons, or a UI fragment on a ground",
+        "widths": [
+          390
+        ],
+        "from": "consistency",
+        "ids": [
+          "text-only"
+        ],
+        "wheres": [
+          "section#auth-form \"Log in to your account\""
+        ]
+      },
+      {
+        "check": "section-tile",
+        "where": "main#main > section.auth-story \"Your next live event.\"",
+        "msg": "the section is 318px tall (0.38 screens at 390x844), shorter than the screen: its tile (the screen from its top) shows 318px of it and 527px of the next section, its heading \"Log in to your account\" on screen",
+        "fix": "set every section after the hero to one screen or two (height: calc(var(--h,1) * 100vh)) and fit its content above --padb",
+        "widths": [
+          390
+        ],
+        "from": "consistency",
+        "ids": [
+          "section-tile"
+        ],
+        "wheres": [
+          "main#main > section.auth-story \"Your next live event.\""
+        ]
+      },
+      {
+        "check": "container",
+        "where": "page",
+        "msg": "no .wrap",
+        "fix": "put the content in one .wrap",
+        "widths": [
+          1440,
+          390
+        ],
+        "from": "layout",
+        "ids": [
+          "container"
+        ],
+        "wheres": [
+          "page"
+        ]
+      }
+    ],
+    "warns": [
+      {
+        "check": "copy-headings",
+        "where": "section#auth-form > div.auth-form-inner > h2 \"Log in to your account\"",
+        "msg": "\"Log in to your account\" names no product, part, place or section (the one brand line a page may have)",
+        "fix": "name the thing in every heading: the product, a part, the place or a section noun",
+        "widths": [
+          1440
+        ],
+        "from": "consistency"
+      },
+      {
+        "check": "copy-actions",
+        "where": "(the page)",
+        "msg": "the main action \"Book tickets\" does not read word for word the same in the nav or hero and the closing section",
+        "fix": "few actions, one wording: at most 2 in the hero, the main action word for word in nav, hero and close",
+        "widths": [
+          1440
+        ],
+        "from": "consistency"
+      },
+      {
+        "check": "section-gaps",
+        "where": "main#main > section.auth-story / section#auth-form",
+        "msg": "the sections overlap by 648px",
+        "fix": "use one gap between sections (all within 25% of each other)",
+        "widths": [
+          1440
+        ],
+        "from": "consistency"
+      },
+      {
+        "check": "links",
+        "where": "section#auth-form > div.auth-form-inner > p.auth-switch > a \"Create account\"",
+        "msg": "\"Create account\" goes to /register, which does not exist here",
+        "fix": "point every link at a real section, page or file",
+        "widths": [
+          1440
+        ],
+        "from": "consistency"
+      },
+      {
+        "check": "empty-area",
+        "where": "section#auth-form \"Log in to your account\"",
+        "msg": "37% of the section is empty: 144px above its first content, 160px under its last (a), in its 804px of rows (WARN over 35%, FAIL over 50%)",
+        "fix": "fill the section: a picture or a second column beside the words, or more of its own content; the section stays one or two screens tall (T-height)",
+        "widths": [
+          1440
+        ],
+        "from": "consistency"
+      },
+      {
+        "check": "share-meta",
+        "where": "head",
+        "msg": "the head lacks og:title, og:description, og:image, twitter:card, an icon: a shared link shows no picture or title of its own",
+        "fix": "copy the head block of starter.html: og tags, twitter:card, the icon and theme-color (references/system.md, Head)",
+        "widths": [
+          1440
+        ],
+        "from": "consistency"
+      },
+      {
+        "check": "form-fields",
+        "where": "section#auth-form > div.auth-form-inner > form.form-stack",
+        "msg": "the form has no status line (role=\"status\"): sending, sent and errors are never read out",
+        "fix": "give each field its type, autocomplete and inputmode, never block paste or disable the button before a submit, and add the status line (references/system.md, Forms)",
+        "widths": [
+          1440
+        ],
+        "from": "consistency"
+      },
+      {
+        "check": "section-air",
+        "where": "section#auth-form \"Welcome backLog in to your accountYour n\"",
+        "msg": "the content fills 51.5% of the section's height (464 of 900px): 55% or more (40% WARN) (SR-3)",
+        "fix": "fill the section to 55%: more content, a picture or a background layer, or merge it into the section above as its last block",
+        "widths": [
+          1440
+        ],
+        "from": "consistency"
+      },
+      {
+        "check": "tap-size",
+        "where": "main#main > section.auth-story > a.brand \"Event Tickets\"",
+        "msg": "a 155x32px tap target: under the 44px a phone needs",
+        "fix": "make every link and control outside running text 44px tall on a phone: display: inline-flex; align-items: center; min-height: 44px (a footer list then needs no gap), a 44px small button, or a transparent ::before laid past the box",
+        "widths": [
+          390,
+          320
+        ],
+        "from": "consistency"
+      }
+    ],
+    "crashed": [],
+    "seconds": {
+      "consistency": 54,
+      "layout": 13
+    }
+  }
+}

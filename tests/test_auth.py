@@ -6,7 +6,6 @@ from sqlalchemy import text
 
 from app.config import get_settings
 
-
 USER = {"name": "Asha", "email": "asha@example.com", "password": "correct-horse-staple"}
 
 
@@ -79,4 +78,6 @@ def test_expired_token_is_rejected(client):
         get_settings().jwt_secret,
         algorithm="HS256",
     )
-    assert client.get("/api/auth/me", headers={"Authorization": f"Bearer {token}"}).status_code == 401
+    assert (
+        client.get("/api/auth/me", headers={"Authorization": f"Bearer {token}"}).status_code == 401
+    )

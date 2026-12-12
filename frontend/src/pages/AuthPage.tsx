@@ -37,6 +37,9 @@ export default function AuthPage({ register = false }: { register?: boolean }) {
 
   return (
     <main className="auth-page" id="main">
+      <a className="skip-link" href="#auth-form">
+        Skip to account form
+      </a>
       <section className="auth-story">
         <Link className="brand" to="/login">
           <Ticket size={28} strokeWidth={1.5} />
@@ -66,7 +69,7 @@ export default function AuthPage({ register = false }: { register?: boolean }) {
         </div>
         <p className="auth-foot">Choose your event. Book your tickets. Make a plan.</p>
       </section>
-      <section className="auth-form-panel">
+      <section className="auth-form-panel" id="auth-form">
         <div className="auth-form-inner">
           <span className="section-index">
             {register ? 'Your first ticket starts here' : 'Welcome back'}

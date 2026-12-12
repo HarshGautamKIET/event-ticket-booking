@@ -1,3 +1,4 @@
+from datetime import UTC, datetime
 from typing import Annotated
 from uuid import UUID
 
@@ -19,7 +20,9 @@ def create_event(data: EventInput, db: Database, user: AdminUser) -> Event:
 
 @router.get("", response_model=list[EventOutput])
 @router.get("/search", response_model=list[EventOutput])
-def list_events(filters: Annotated[EventFilters, Query()], db: Database, user: CurrentUser) -> list[Event]:
+def list_events(
+    filters: Annotated[EventFilters, Query()], db: Database, user: CurrentUser
+) -> list[Event]:
     return find_events(db, filters)
 
 
@@ -35,9 +38,13 @@ def get_event(event_id: UUID, db: Database, user: CurrentUser) -> Event:
 def update_event(event_id: UUID, data: EventInput, db: Database, user: AdminUser) -> Event:
     event = locked_event(db, event_id)
     if data.starts_at <= datetime.now(UTC) and db.scalar(
-        select(Booking.id).where(Booking.event_id == event_id, Booking.status == "confirmed").limit(1)
+        select(Booking.id)
+        .where(Booking.event_id == event_id, Booking.status == "confirmed")
+        .limit(1)
     ):
-        raise HTTPException(status_code=409, detail="An event with confirmed bookings cannot move into the past")
+        raise HTTPException(
+            status_code=409, detail="An event with confirmed bookings cannot move into the past"
+        )
     for name, value in data.model_dump().items():
         setattr(event, name, value)
     return save_event(db, event)
@@ -57,7 +64,8 @@ def delete_event(event_id: UUID, db: Database, user: AdminUser) -> Response:
 def add_seats(event_id: UUID, data: AddSeatsInput, db: Database, user: AdminUser) -> Event:
     event = locked_event(db, event_id)
     if event.seats_available + data.seats > 2_147_483_647:
-        raise HTTPException(status_code=409, detail="Seat inventory would exceed the supported limit")
+        raise HTTPException(
+            status_code=409, detail="Seat inventory would exceed the supported limit"
+        )
     event.seats_available += data.seats
     return save_event(db, event)
-from datetime import UTC, datetime

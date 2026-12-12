@@ -86,6 +86,7 @@ test('admin creates, edits, adds seats, and deletes an unbooked event', async ({
 })
 
 test('login is keyboard-accessible and has no horizontal overflow on mobile', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/login')
   await page.screenshot({ path: '../docs/screenshots/login-desktop.png', fullPage: true })
   await page.setViewportSize({ width: 390, height: 844 })

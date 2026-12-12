@@ -26,7 +26,9 @@ def move_event_to_past(db, event):
     db.commit()
 
 
-def test_booking_persists_a_price_snapshot_and_reduces_seats(client, guest, event, admin, event_data, db):
+def test_booking_persists_a_price_snapshot_and_reduces_seats(
+    client, guest, event, admin, event_data, db
+):
     response = book(client, event, guest, 3)
     assert response.status_code == 201
     booking = response.json()
@@ -109,7 +111,9 @@ def test_event_with_booking_history_cannot_be_deleted(client, guest, event, admi
     assert client.delete(f"/api/events/{event['id']}", headers=admin).status_code == 409
 
 
-def test_event_with_confirmed_bookings_cannot_be_moved_into_the_past(client, guest, event, admin, event_data):
+def test_event_with_confirmed_bookings_cannot_be_moved_into_the_past(
+    client, guest, event, admin, event_data
+):
     assert book(client, event, guest).status_code == 201
     changes = event_data | {"starts_at": (datetime.now(UTC) - timedelta(days=1)).isoformat()}
     assert client.put(f"/api/events/{event['id']}", json=changes, headers=admin).status_code == 409
@@ -123,9 +127,10 @@ def test_booking_and_cancellation_require_authentication(client, event):
 
 def test_missing_booking_and_event_return_404(client, guest):
     assert client.post(f"/api/bookings/{uuid4()}/cancel", headers=guest).status_code == 404
-    assert client.post(
-        f"/api/events/{uuid4()}/book", json={"tickets": 1}, headers=guest
-    ).status_code == 404
+    assert (
+        client.post(f"/api/events/{uuid4()}/book", json={"tickets": 1}, headers=guest).status_code
+        == 404
+    )
 
 
 def test_concurrent_bookings_cannot_oversell(application, client, guest, event, db):
